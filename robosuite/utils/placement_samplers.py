@@ -270,6 +270,7 @@ class UniformRandomSampler(ObjectPositionSampler):
 
             horizontal_radius = obj.horizontal_radius
             bottom_offset = obj.bottom_offset
+            top_offset = obj.top_offset if self.ensure_valid_placement else None
             success = False
             for i in range(5000):  # 5000 retries
                 object_x = self._sample_x(horizontal_radius) + base_offset[0]
@@ -282,10 +283,14 @@ class UniformRandomSampler(ObjectPositionSampler):
                 location_valid = True
                 if self.ensure_valid_placement:
                     for (x, y, z), _, other_obj in placed_objects.values():
+                        z_delta = object_z - z
                         if (
                             np.linalg.norm((object_x - x, object_y - y))
                             <= other_obj.horizontal_radius + horizontal_radius
-                        ) and (object_z - z <= other_obj.top_offset[-1] - bottom_offset[-1]):
+                            and other_obj.bottom_offset[-1] - top_offset[-1]
+                            <= z_delta
+                            <= other_obj.top_offset[-1] - bottom_offset[-1]
+                        ):
                             location_valid = False
                             break
 
